@@ -1,6 +1,27 @@
-# Fintech Complaint Intelligence
+<!-- header:start -->
+<div align="center">
+
+<img src=".github/assets/banner.png" alt="Routing and searching 107,066 real complaints An issue router, a surge detector and similar-case search, built on CFPB payment complaints." width="100%">
+
+<br>
 
 [![CI](https://github.com/ChetanYarlagadda/cfpb-complaint-intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/ChetanYarlagadda/cfpb-complaint-intelligence/actions/workflows/ci.yml)
+![data: CFPB complaints](https://img.shields.io/badge/data-CFPB_complaints-1b1b1f?style=flat-square)
+![models: TF-IDF + DistilBERT](https://img.shields.io/badge/models-TF--IDF_%2B_DistilBERT-1b1b1f?style=flat-square)
+![search: FAISS](https://img.shields.io/badge/search-FAISS-1b1b1f?style=flat-square)
+![API: FastAPI](https://img.shields.io/badge/API-FastAPI-1b1b1f?style=flat-square)
+[![license: MIT](https://img.shields.io/badge/license-MIT-1b1b1f?style=flat-square)](LICENSE)
+
+**[Key findings](#key-findings)** · **[Results](#results)** · **[Method](#method)** · **[Limitations](#validation-and-limitations)**
+
+</div>
+<!-- header:end -->
+
+## What this is
+
+Payment companies receive thousands of written customer complaints. This project builds three tools for the team that handles them: one sends each complaint to the right queue, one spots sudden surges in a topic, and one finds similar past cases.
+
+It runs on 107,066 real complaints filed with the US consumer finance regulator. Two findings stand out: **over half of recent complaints are copies of a template**, and **a simple word-count model routed better than a fine-tuned neural network**.
 
 **Can a payments company's complaint team route, monitor and search consumer complaints automatically, and what
 gets in the way?** This project builds and evaluates the three tools such a team needs on 107,066 real complaints
@@ -286,3 +307,9 @@ tests/            pytest suite (dedup, bursts, statistics, routing splits, searc
 ## License
 
 MIT; see [LICENSE](LICENSE). The CFPB data are in the public domain; models keep their own licenses.
+
+---
+
+<div align="center">
+<sub>Built by <a href="https://chetansaiyarlagadda.com">Chetan Sai Yarlagadda</a> · <a href="https://github.com/ChetanYarlagadda">more projects</a></sub>
+</div>
