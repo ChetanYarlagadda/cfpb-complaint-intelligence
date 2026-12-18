@@ -8,11 +8,13 @@ from __future__ import annotations
 import time
 from collections.abc import Callable
 from contextlib import asynccontextmanager
+from typing import Annotated
 
 from fastapi import FastAPI, Request
-from pydantic import BaseModel, Field
+from pydantic import AfterValidator, BaseModel, Field
 
 from app.engine import Engine, build_default_engine
+from complaintiq.data import clean_text
 
 EXAMPLE = (
     "I sent $450 through Zelle to pay for a puppy advertised online. After I paid, the seller stopped responding. "
@@ -20,8 +22,20 @@ EXAMPLE = (
 )
 
 
+def _has_words(text: str) -> str:
+    """Reject text with nothing left to score once the redaction marks are removed (models would return their prior)."""
+    if not any(ch.isalnum() for ch in clean_text(text)):
+        raise ValueError("narrative has no words besides redaction marks (XXXX)")
+    return text
+
+
+Narrative = Annotated[
+    str, Field(min_length=20, max_length=20_000, examples=[EXAMPLE], description="complaint narrative"), AfterValidator(_has_words)
+]
+
+
 class RouteRequest(BaseModel):
-    text: str = Field(min_length=20, max_length=20_000, examples=[EXAMPLE], description="complaint narrative")
+    text: Narrative
     k: int = Field(3, ge=1, le=13, description="number of issues to return")
 
 
@@ -37,7 +51,7 @@ class RouteResponse(BaseModel):
 
 
 class SimilarRequest(BaseModel):
-    text: str = Field(min_length=20, max_length=20_000, examples=[EXAMPLE], description="complaint narrative")
+    text: Narrative
     k: int = Field(5, ge=1, le=50, description="number of similar complaints")
     rerank: bool = Field(False, description="reorder candidates with the cross-encoder")
 

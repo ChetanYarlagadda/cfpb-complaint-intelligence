@@ -1,6 +1,9 @@
+from pathlib import Path
+
+import pytest
 from fastapi.testclient import TestClient
 
-from app.engine import Case, IssueScore
+from app.engine import Case, ComplaintEngine, IssueScore, build_default_engine
 from app.main import create_app
 
 
@@ -60,3 +63,20 @@ def test_requests_are_validated():
     with client() as c:
         assert c.post("/route", json={"text": "too short"}).status_code == 422
         assert c.post("/similar", json={"text": TEXT, "k": 500}).status_code == 422
+
+
+@pytest.mark.parametrize("url", ["/route", "/similar"])
+@pytest.mark.parametrize("text", ["XXXX XXXX XX/XX/XXXX XXXX XXXX", " " * 30, "?!" * 15])
+def test_narrative_without_words_is_rejected(url: str, text: str):
+    with client() as c:
+        r = c.post(url, json={"text": text})
+        assert r.status_code == 422 and "no words" in r.json()["detail"][0]["msg"]
+        assert c.post(url, json={"text": "XXXX XXXX froze my account on XX/XX/XXXX"}).status_code == 200
+
+
+def test_unknown_router_is_rejected_before_loading_artifacts(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    with pytest.raises(ValueError, match="unknown router 'distilbret'"):
+        ComplaintEngine(tmp_path, router="distilbret")  # used to serve TF-IDF and report "distilbret"
+    monkeypatch.setenv("COMPLAINTIQ_ROUTER", "bert")
+    with pytest.raises(ValueError, match="expected one of tfidf, distilbert"):
+        build_default_engine()

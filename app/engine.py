@@ -21,6 +21,7 @@ from complaintiq.data import clean_text
 
 ROOT = Path(__file__).resolve().parents[1]
 API_DIR = ROOT / "data" / "cache" / "api"
+ROUTERS = ("tfidf", "distilbert")
 
 
 @dataclass
@@ -53,6 +54,9 @@ class ComplaintEngine:
     """Routes a narrative to CFPB issues and finds the most similar past complaints."""
 
     def __init__(self, api_dir: Path = API_DIR, router: str = "tfidf", reranker: bool = True, rerank_depth: int = 20) -> None:
+        if router not in ROUTERS:  # checked first: a typo must not fall back to TF-IDF under the wrong name
+            raise ValueError(f"unknown router {router!r}; expected one of {', '.join(ROUTERS)}")
+
         import faiss
         import torch
 
